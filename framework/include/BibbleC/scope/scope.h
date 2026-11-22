@@ -49,6 +49,7 @@ namespace bibblec::scope {
 
         std::pair<std::string, bool> insertModuleAlias(std::string alias, std::string moduleName);
         const std::string* findModule(const std::string& alias) const;
+        std::vector<std::string> getVisibleModuleAliases() const;
 
         Symbol* getLatestSymbol() const;
         Symbol* resolveSymbol(std::string_view name) const;

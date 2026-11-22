@@ -2,6 +2,7 @@
 
 #include "BibbleC/scope/scope.h"
 
+#include <ranges>
 #include <unordered_set>
 
 namespace std {
@@ -54,6 +55,20 @@ namespace bibblec::scope {
         auto it = mImportedModules.find(alias);
         if (it == mImportedModules.end()) return nullptr;
         return &it->second;
+    }
+
+    std::vector<std::string> Scope::getVisibleModuleAliases() const {
+        std::vector<std::string> result;
+
+        for (const Scope& scope : *this) {
+            result.reserve(result.size() + scope.mImportedModules.size());
+
+            for (const auto& alias : scope.mImportedModules | std::views::keys) {
+                result.push_back(alias);
+            }
+        }
+
+        return result;
     }
 
     Symbol* Scope::getLatestSymbol() const {
