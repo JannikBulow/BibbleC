@@ -52,9 +52,11 @@ namespace bibblec::scope {
     }
 
     const std::string* Scope::findModule(const std::string& alias) const {
-        auto it = mImportedModules.find(alias);
-        if (it == mImportedModules.end()) return nullptr;
-        return &it->second;
+        for (const Scope& scope : *this) {
+            auto it = scope.mImportedModules.find(alias);
+            if (it != scope.mImportedModules.end()) return &it->second;
+        }
+        return nullptr;
     }
 
     std::vector<std::string> Scope::getVisibleModuleAliases() const {
