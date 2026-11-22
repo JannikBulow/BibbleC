@@ -62,8 +62,6 @@ namespace bibblec::parser {
 
         scope::Scope* mActiveScope;
 
-        std::unordered_map<std::string, std::string> mModuleAliases;
-
         void collectModuleAliases();
         std::string resolveModuleAlias(const lexer::Token& aliasToken);
         bool isQualifiedTypeAhead() const;

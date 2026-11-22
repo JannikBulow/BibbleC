@@ -92,7 +92,7 @@ namespace bibblec::parser {
 
     void Parser::collectModuleAliases() {
         std::string ownModule(mActiveScope->getModuleName());
-        mModuleAliases.emplace(LastSegment(ownModule), std::move(ownModule));
+        mActiveScope->insertModuleAlias(LastSegment(ownModule), std::move(ownModule));
 
         for (size_t i = 0; i < mTokens.size(); ++i) {
             if (mTokens[i].getTokenType() != lexer::TokenType::ImportKeyword) continue;
@@ -110,12 +110,12 @@ namespace bibblec::parser {
             }
             if (module.empty()) continue;
 
-            auto [it, inserted] = mModuleAliases.emplace(alias, module);
-            if (!inserted && it->second != module) {
+            auto [insertedModule, inserted] = mActiveScope->insertModuleAlias(alias, module);
+            if (!inserted && insertedModule != module) {
                 mDiag.reportCompilerError(mTokens[i].getStartLocation(), mTokens[end - 1].getEndLocation(),
                     std::format("module name '{}{}{}' is ambiguous: it could mean '{}{}{}' or '{}{}{}'",
                         fmt::bold, alias, fmt::reset,
-                        fmt::bold, it->second, fmt::reset,
+                        fmt::bold, insertedModule, fmt::reset,
                         fmt::bold, module, fmt::reset));
                 throw Abort();
             }
@@ -123,14 +123,14 @@ namespace bibblec::parser {
     }
 
     std::string Parser::resolveModuleAlias(const lexer::Token& aliasToken) {
-        auto it = mModuleAliases.find(std::string(aliasToken.getText()));
-        if (it == mModuleAliases.end()) {
+        auto module = mActiveScope->findModule(std::string(aliasToken.getText()));
+        if (!module) {
             mDiag.reportCompilerError(aliasToken.getStartLocation(), aliasToken.getEndLocation(),
                 std::format("unknown module '{}{}{}' (did you remember to import?)",
                     fmt::bold, aliasToken.getText(), aliasToken.getName()));
             throw Abort();
         }
-        return it->second;
+        return *module;
     }
 
     bool Parser::isQualifiedTypeAhead() const {
