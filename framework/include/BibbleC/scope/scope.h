@@ -47,6 +47,9 @@ namespace bibblec::scope {
 
         std::string_view getModuleName() const;
 
+        std::pair<std::string, bool> insertModuleAlias(std::string alias, std::string moduleName);
+        const std::string* findModule(const std::string& alias) const;
+
         Symbol* getLatestSymbol() const;
         Symbol* resolveSymbol(std::string_view name) const;
         Symbol* resolveQualifiedSymbol(std::string_view module, std::string_view name) const;
@@ -70,6 +73,8 @@ namespace bibblec::scope {
         Scope* mParent;
         std::optional<std::string> mModuleName;
         std::vector<Scope*> mChildren;
+
+        std::unordered_map<std::string, std::string> mImportedModules;
 
         std::vector<SymbolPtr> mSymbols;
 

@@ -45,6 +45,17 @@ namespace bibblec::scope {
         return "bad scope without module";
     }
 
+    std::pair<std::string, bool> Scope::insertModuleAlias(std::string alias, std::string moduleName) {
+        auto [it, inserted] = mImportedModules.emplace(std::move(alias), std::move(moduleName));
+        return {it->second, inserted};
+    }
+
+    const std::string* Scope::findModule(const std::string& alias) const {
+        auto it = mImportedModules.find(alias);
+        if (it == mImportedModules.end()) return nullptr;
+        return &it->second;
+    }
+
     Symbol* Scope::getLatestSymbol() const {
         return mSymbols.back().get();
     }
