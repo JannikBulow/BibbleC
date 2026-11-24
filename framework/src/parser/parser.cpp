@@ -5,6 +5,8 @@
 #include "BibbleC/type/array_type.h"
 #include "BibbleC/type/class_type.h"
 
+#include <utility>
+
 namespace bibblec::parser {
     static std::string LastSegment(std::string_view dottedName) {
         size_t dot = dottedName.rfind('.');
@@ -69,6 +71,10 @@ namespace bibblec::parser {
         , mImportedModuleName(std::move(importedModuleName))
         , mActiveScope(globalScope) {
         collectModuleAliases();
+
+        std::erase_if(mTokens, [](const lexer::Token& token) {
+            return token.getTokenType() == lexer::TokenType::LineComment || token.getTokenType() == lexer::TokenType::BlockComment;
+        });
     }
 
     std::vector<ASTNodePtr> Parser::parse() {
