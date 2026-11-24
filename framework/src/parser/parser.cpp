@@ -62,8 +62,8 @@ namespace bibblec::parser {
         };
     }
 
-    Parser::Parser(std::vector<lexer::Token>& tokens, diagnostic::Diagnostics& diag, scope::Scope* globalScope, std::string importedModuleName)
-        : mTokens(tokens)
+    Parser::Parser(std::vector<lexer::Token> tokens, diagnostic::Diagnostics& diag, scope::Scope* globalScope, std::string importedModuleName)
+        : mTokens(std::move(tokens))
         , mPosition(0)
         , mDiag(diag)
         , mImportedModuleName(std::move(importedModuleName))

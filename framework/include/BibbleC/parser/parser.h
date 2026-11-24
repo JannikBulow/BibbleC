@@ -46,14 +46,14 @@
 namespace bibblec::parser {
     class BIBBLEC_EXPORT Parser {
     public:
-        Parser(std::vector<lexer::Token>& tokens, diagnostic::Diagnostics& diag, scope::Scope* globalScope, std::string importedModuleName);
+        Parser(std::vector<lexer::Token> tokens, diagnostic::Diagnostics& diag, scope::Scope* globalScope, std::string importedModuleName);
 
         std::vector<ASTNodePtr> parse();
 
     private:
         struct Abort {};
 
-        std::vector<lexer::Token>& mTokens;
+        std::vector<lexer::Token> mTokens;
         size_t mPosition;
 
         diagnostic::Diagnostics& mDiag;
