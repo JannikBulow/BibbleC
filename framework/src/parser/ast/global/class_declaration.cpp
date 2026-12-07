@@ -34,13 +34,14 @@ namespace bibblec::parser {
         return dispatch == Virtual;
     }
 
-    ClassDeclaration::ClassDeclaration(scope::Scope* scope, std::vector<Attribute> attributes, std::string name, std::string externalModuleName, std::vector<ClassField> fields, std::vector<ClassMethod> methods, SourcePair source)
+    ClassDeclaration::ClassDeclaration(scope::Scope* scope, std::vector<Attribute> attributes, std::string name, std::string externalModuleName, std::vector<ClassField> fields, std::vector<ClassMethod> methods, ClassType* superType, SourcePair source)
         : ASTNode(scope, source)
         , mAttributes(std::move(attributes))
         , mName(std::move(name))
         , mExternalModuleName(std::move(externalModuleName))
         , mFields(std::move(fields))
         , mMethods(std::move(methods))
+        , mSuperType(superType)
         , mSymbol(nullptr) {
         mScope->addSymbol(std::make_unique<scope::Symbol>(mName, nullptr, mExternalModuleName.empty() ? std::string(mScope->getModuleName()) : mExternalModuleName, getSource()));
         mSymbol = mScope->getLatestSymbol();
@@ -48,7 +49,7 @@ namespace bibblec::parser {
         if (Type* type = Type::Get(mName)) {
             mType = type;
         } else {
-            mType = ClassType::Create(mExternalModuleName.empty() ? std::string(mScope->getModuleName()) : mExternalModuleName, mName);
+            mType = ClassType::Create(mExternalModuleName.empty() ? std::string(mScope->getModuleName()) : mExternalModuleName, mName, mSuperType);
         }
 
         // yeah this is prob fine
@@ -79,7 +80,7 @@ namespace bibblec::parser {
             methods.emplace_back(FunctionPtr(static_cast<Function*>(method.impl->cloneExternal(in).release())), method.kind, method.dispatch);
         }
 
-        return std::make_unique<ClassDeclaration>(in, mAttributes, mName, mExternalModuleName.empty() ? std::string(mScope->getModuleName()) : mExternalModuleName, mFields, std::move(methods), mSource);
+        return std::make_unique<ClassDeclaration>(in, mAttributes, mName, mExternalModuleName.empty() ? std::string(mScope->getModuleName()) : mExternalModuleName, mFields, std::move(methods), mSuperType, mSource);
     }
 
     bibblir::Value* ClassDeclaration::codegen(bibblir::IRBuilder& builder, bibblir::Module& module, diagnostic::Diagnostics& diag) {

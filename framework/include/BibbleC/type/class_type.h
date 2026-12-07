@@ -20,10 +20,11 @@ namespace bibblec {
             scope::Symbol* methodImpl; // this is ass
         };
 
-        ClassType(std::string moduleName, std::string name);
+        ClassType(std::string moduleName, std::string name, ClassType* baseType);
 
         std::string_view getModuleName() const;
         std::string_view getClassName() const;
+        ClassType* getBaseType() const;
 
         const std::vector<Member>& getMembers() const;
         bool hasMember(std::string_view fieldName);
@@ -48,12 +49,13 @@ namespace bibblec {
 
         static std::vector<ClassType*> GetAllClassTypes();
         static ClassType* Get(const std::string& moduleName, const std::string& name);
-        static ClassType* Create(std::string moduleName, std::string name);
+        static ClassType* Create(std::string moduleName, std::string name, ClassType* baseType);
         static void Reset();
 
     private:
         std::string mModuleName;
         std::string mClassName;
+        ClassType* mBaseType;
 
         std::optional<std::vector<Member>> mMembers;
         bibblir::AbstractClass* mBibblirClass; // to get field nodes

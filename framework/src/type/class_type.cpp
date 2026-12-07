@@ -2,14 +2,17 @@
 
 #include "BibbleC/type/class_type.h"
 
+#include <BibblIR/type/class_type.h>
+
 #include <cassert>
 #include <format>
 
 namespace bibblec {
-    ClassType::ClassType(std::string moduleName, std::string name)
+    ClassType::ClassType(std::string moduleName, std::string name, ClassType* baseType)
         : Type(std::format("{}::{}", moduleName, name))
         , mModuleName(std::move(moduleName))
         , mClassName(std::move(name))
+        , mBaseType(baseType)
         , mBibblirClass(nullptr) {}
 
     std::string_view ClassType::getModuleName() const {
@@ -73,10 +76,19 @@ namespace bibblec {
     }
 
     bibblir::Type* ClassType::getBibblirType() const {
-        return bibblir::Type::GetClassType(mModuleName, mClassName);
+        return bibblir::Type::GetClassType(mModuleName, mClassName, static_cast<bibblir::ClassType*>(mBaseType->getBibblirType()));
     }
 
     Type::CastLevel ClassType::castTo(Type* destType) const {
+        if (destType->isClassType()) {
+            const ClassType* current = this;
+
+            while (current != nullptr) {
+                if (current == destType) return CastLevel::Implicit;
+                current = current->getBaseType();
+            }
+        }
+
         return CastLevel::Disallowed;
     }
 
@@ -105,11 +117,11 @@ namespace bibblec {
         return nullptr;
     }
 
-    ClassType* ClassType::Create(std::string moduleName, std::string name) {
+    ClassType* ClassType::Create(std::string moduleName, std::string name, ClassType* baseType) {
         ClassType* found = Get(moduleName, name);
         if (found) return found;
 
-        classTypes.push_back(std::make_unique<ClassType>(std::move(moduleName), std::move(name)));
+        classTypes.push_back(std::make_unique<ClassType>(std::move(moduleName), std::move(name), baseType));
         return classTypes.back().get();
     }
 
