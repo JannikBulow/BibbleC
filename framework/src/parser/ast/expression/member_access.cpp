@@ -60,6 +60,8 @@ namespace bibblec::parser {
 
             ClassType::Member* member = mClassType->getMember(mId);
             if (member) {
+                mObject = CastTo(mObject, member->owner);
+
                 mType = member->type;
                 mIsMethod = member->isMethod;
 
