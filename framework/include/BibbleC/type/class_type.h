@@ -13,6 +13,7 @@ namespace bibblec {
     class BIBBLEC_EXPORT ClassType : public Type {
     public:
         struct Member {
+            ClassType* owner;
             Type* type;
             std::string name;
             bool isMethod;
