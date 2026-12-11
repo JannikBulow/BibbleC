@@ -26,6 +26,8 @@ namespace bibblec {
         std::string_view getClassName() const;
         ClassType* getBaseType() const;
 
+        void updateBaseType(ClassType* baseType); // cuz of some weird ahh pending code from a bit ago i don't wanna rewrite, i just do this
+
         const std::vector<Member>& getMembers() const;
         bool hasMember(std::string_view fieldName);
         Member* getMember(std::string_view fieldName);

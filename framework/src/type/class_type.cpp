@@ -23,6 +23,14 @@ namespace bibblec {
         return mClassName;
     }
 
+    ClassType* ClassType::getBaseType() const {
+        return mBaseType;
+    }
+
+    void ClassType::updateBaseType(ClassType* baseType) {
+        mBaseType = baseType;
+    }
+
     const std::vector<ClassType::Member>& ClassType::getMembers() const {
         assert(mMembers.has_value());
         return mMembers.value();
@@ -39,7 +47,10 @@ namespace bibblec {
         auto it = std::ranges::find_if(*mMembers, [&fieldName](const Member& field) {
             return field.name == fieldName;
         });
-        if (it == mMembers->end()) return nullptr;
+        if (it == mMembers->end()) {
+            if (mBaseType == nullptr) return nullptr;
+            return mBaseType->getMember(fieldName);
+        }
 
         return &*it;
     }
@@ -76,7 +87,7 @@ namespace bibblec {
     }
 
     bibblir::Type* ClassType::getBibblirType() const {
-        return bibblir::Type::GetClassType(mModuleName, mClassName, static_cast<bibblir::ClassType*>(mBaseType->getBibblirType()));
+        return bibblir::Type::GetClassType(mModuleName, mClassName, mBaseType == nullptr ? nullptr : static_cast<bibblir::ClassType*>(mBaseType->getBibblirType()));
     }
 
     Type::CastLevel ClassType::castTo(Type* destType) const {
