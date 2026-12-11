@@ -341,7 +341,7 @@ namespace bibblec::parser {
             } else if (ClassType* classType = ClassType::Get(moduleName, name)) {
                 type = classType;
             } else if (parsePending) {
-                type = ClassType::Create(std::move(moduleName), std::move(name));
+                type = ClassType::Create(std::move(moduleName), std::move(name), nullptr);
             } else {
                 type = nullptr;
             }
@@ -603,7 +603,26 @@ namespace bibblec::parser {
         expectToken(lexer::TokenType::Identifier);
         std::string className(consume().getText());
 
-        ClassType* classType = ClassType::Create(std::string(mActiveScope->getModuleName()), className);
+        ClassType* superType = nullptr;
+        if (current().getTokenType() == lexer::TokenType::Colon) {
+            consume();
+
+            Type* type = parseType(false);
+
+            if (!type->isClassType()) {
+                mDiag.reportCompilerError(
+                    current().getStartLocation(),
+                    current().getEndLocation(),
+                    std::format("expected a class type, got '{}{}{}'",
+                        fmt::bold, current().getText(), fmt::reset)
+                );
+                throw Abort();
+            }
+
+            superType = static_cast<ClassType*>(type);
+        }
+
+        ClassType* classType = ClassType::Create(std::string(mActiveScope->getModuleName()), className, superType);
 
         expectToken(lexer::TokenType::LeftBrace);
         consume();
@@ -621,7 +640,7 @@ namespace bibblec::parser {
         }
         source.end = consume().getEndLocation();
 
-        return std::make_unique<ClassDeclaration>(mActiveScope, std::move(attributes), std::move(className), mImportedModuleName, std::move(fields), std::move(methods), source);
+        return std::make_unique<ClassDeclaration>(mActiveScope, std::move(attributes), std::move(className), mImportedModuleName, std::move(fields), std::move(methods), superType, source);
     }
 
     void Parser::parseClassMember(const std::string& className, Type* classType, std::vector<ClassField>& fields, std::vector<ClassMethod>& methods) {
