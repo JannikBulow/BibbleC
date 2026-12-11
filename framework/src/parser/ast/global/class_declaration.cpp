@@ -48,6 +48,7 @@ namespace bibblec::parser {
 
         if (Type* type = Type::Get(mName)) {
             mType = type;
+            dynamic_cast<ClassType*>(mType)->updateBaseType(superType); // dynamic cast so we'll get a nullptr fault if it's not actually a class type and that's easier to debug. makes the next static_cast safe too
         } else {
             mType = ClassType::Create(mExternalModuleName.empty() ? std::string(mScope->getModuleName()) : mExternalModuleName, mName, mSuperType);
         }
@@ -58,10 +59,10 @@ namespace bibblec::parser {
         std::vector<ClassType::Member> classTypeMembers;
         classTypeMembers.reserve(mFields.size() + mMethods.size());
         for (auto& field : mFields) {
-            classTypeMembers.emplace_back(field.type, field.name, false);
+            classTypeMembers.emplace_back(classType, field.type, field.name, false);
         }
         for (auto& method : mMethods) {
-            if (method.isVirtual()) classTypeMembers.emplace_back(method.type, method.name, true, method.impl ? method.impl->mSymbol : nullptr);
+            if (method.isVirtual()) classTypeMembers.emplace_back(classType, method.type, method.name, true, method.impl ? method.impl->mSymbol : nullptr);
         }
         classType->setFields(classTypeMembers);
     }

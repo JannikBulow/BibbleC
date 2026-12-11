@@ -8,6 +8,8 @@
 
 #include "BibbleC/parser/ast/node.h"
 
+#include "BibbleC/type/class_type.h"
+
 namespace bibblec::parser {
     struct ClassField {
         Type* type;
@@ -41,7 +43,7 @@ namespace bibblec::parser {
 
     class BIBBLEC_EXPORT ClassDeclaration : public ASTNode {
     public:
-        ClassDeclaration(scope::Scope* scope, std::vector<Attribute> attributes, std::string name, std::string externalModuleName, std::vector<ClassField> fields, std::vector<ClassMethod> methods, SourcePair source);
+        ClassDeclaration(scope::Scope* scope, std::vector<Attribute> attributes, std::string name, std::string externalModuleName, std::vector<ClassField> fields, std::vector<ClassMethod> methods, ClassType* superType, SourcePair source);
 
         ClassDeclaration(const ClassDeclaration&) = delete;
         ClassDeclaration& operator=(const ClassDeclaration&) = delete;
@@ -61,6 +63,7 @@ namespace bibblec::parser {
         std::string mExternalModuleName;
         std::vector<ClassField> mFields;
         std::vector<ClassMethod> mMethods;
+        ClassType* mSuperType;
 
         scope::Symbol* mSymbol;
     };
